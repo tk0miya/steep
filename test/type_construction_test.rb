@@ -11284,4 +11284,75 @@ z = AppTest.new.foo(1, 2) #$ Integer, Integer, String
       end
     end
   end
+
+  def test_no_block_parameter
+    with_checker(<<~RBS) do |checker|
+      class TestNoBlockParameter
+        def foo: (Integer) -> Integer
+
+        def bar: () { () -> void } -> void
+
+        def self.baz: () ?{ () -> void } -> void
+      end
+      RBS
+      source = parse_ruby(<<~RUBY)
+        class TestNoBlockParameter
+          def foo(x, &nil)
+            x + 1
+          end
+
+          def bar(&nil)
+          end
+
+          def self.baz(&nil)
+          end
+        end
+
+        TestNoBlockParameter.new.foo(1) { }
+      RUBY
+
+      with_standard_construction(checker, source) do |construction, typing|
+        construction.synthesize(source.node)
+
+        assert_typing_error(typing, size: 3) do |errors|
+          assert_any!(errors) do |error|
+            assert_instance_of Diagnostic::Ruby::MethodParameterMismatch, error
+            assert_equal 6, error.location.first_line
+            assert_equal "&nil", error.location.source
+          end
+
+          assert_any!(errors) do |error|
+            assert_instance_of Diagnostic::Ruby::MethodParameterMismatch, error
+            assert_equal 9, error.location.first_line
+          end
+
+          assert_any!(errors) do |error|
+            assert_instance_of Diagnostic::Ruby::UnexpectedBlockGiven, error
+          end
+        end
+      end
+    end
+  end
+
+  def test_no_block_parameter__block_and_lambda
+    with_checker(<<~RBS) do |checker|
+      RBS
+      source = parse_ruby(<<~RUBY)
+        a = [1].map { |x, &nil| x.to_s }
+        b = -> (x, &nil) { x }
+
+        def foo(&nil) = 1
+      RUBY
+
+      with_standard_construction(checker, source) do |construction, typing|
+        _, _, context = construction.synthesize(source.node)
+
+        assert_typing_error(typing, size: 1) do |errors|
+          assert_instance_of Diagnostic::Ruby::UndeclaredMethodDefinition, errors[0]
+        end
+        assert_equal parse_type("::Array[::String]"), context.type_env[:a]
+        assert_equal parse_type("^(untyped) -> untyped"), context.type_env[:b]
+      end
+    end
+  end
 end

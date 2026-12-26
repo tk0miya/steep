@@ -954,4 +954,8 @@ class TypeConstructionTest < Minitest::Test
   def test_type_hint__proc_union_proc_instance: () -> untyped
 
   def test_rational_and_complex_literal: () -> untyped
+
+  def test_no_block_parameter: () -> untyped
+
+  def test_no_block_parameter__block_and_lambda: () -> untyped
 end

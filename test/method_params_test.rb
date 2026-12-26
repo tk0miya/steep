@@ -538,6 +538,34 @@ class MethodParamsTest < Minitest::Test
     end
   end
 
+  def test_no_block_arg
+    with_factory do
+      ["def foo(&nil); end", "def foo(*, **nil, &nil); end"].each do |src|
+        node = def_node(src)
+        assert_equal :blocknilarg, node.children[1].children.last.type
+
+        MethodParams.build(node: node, method_type: parse_method_type("(*untyped) -> void")).tap do |params|
+          assert_none!(params.errors) { |error| assert_instance_of MethodParameterMismatch, error }
+          refute params.each_param.any?(MethodParams::BlockParameter)
+        end
+
+        ["(*untyped) { () -> void } -> void", "(*untyped) ?{ () -> void } -> void"].each do |type|
+          MethodParams.build(node: node, method_type: parse_method_type(type)).tap do |params|
+            assert_any!(params.errors) do |error|
+              assert_instance_of MethodParameterMismatch, error
+              assert_equal "&nil", error.location.source
+            end
+          end
+        end
+      end
+
+      node = def_node("def foo(&nil); end")
+      assert_empty MethodParams.build(node: node, method_type: parse_method_type("() -> void")).errors
+      assert_empty MethodParams.build(node: node, method_type: parse_method_type("(?) -> void")).errors
+      assert_empty MethodParams.empty(node: node).params
+    end
+  end
+
   def test_forward_arg1
     with_factory do
       node = def_node("def foo(...); end")

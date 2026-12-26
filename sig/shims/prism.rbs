@@ -15,7 +15,7 @@ module Prism
       attr_reader diagnostics: untyped
     end
 
-    class Parser34 < Parser
+    class Parser41 < Parser
       def initialize: (::Parser::Builders::Default builder) -> void
 
       def parse: (::Parser::Source::Buffer) -> ::Parser::AST::Node

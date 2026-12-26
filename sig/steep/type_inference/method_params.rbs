@@ -86,6 +86,16 @@ module Steep
         def hash: () -> Integer
       end
 
+      # `&nil` parameter, which declares that the method doesn't accept a block
+      #
+      # It introduces no local variable, so it is not included in `MethodParams#params`.
+      #
+      class NoBlockParameter
+        attr_reader node: Node
+
+        def initialize: (node: Node) -> void
+      end
+
       type param = PositionalParameter | KeywordParameter | PositionalRestParameter | KeywordRestParameter | BlockParameter
 
       # The children of `:args` node

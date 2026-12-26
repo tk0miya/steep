@@ -139,6 +139,18 @@ module Steep
         end
       end
 
+      # `&nil` parameter, which declares that the method doesn't accept a block
+      #
+      # It introduces no local variable, so it is not included in `MethodParams#params`.
+      #
+      class NoBlockParameter
+        attr_reader :node
+
+        def initialize(node:)
+          @node = node
+        end
+      end
+
       attr_reader :args
       attr_reader :method_type
       attr_reader :params
@@ -520,6 +532,15 @@ module Steep
               optional: nil,
               node: arg,
               self_type: nil
+            )
+          end
+        end
+
+        if (arg = original.last) && arg.type == :blocknilarg
+          if method_type.block
+            instance.errors << Diagnostic::Ruby::MethodParameterMismatch.new(
+              method_param: NoBlockParameter.new(node: arg),
+              method_type: method_type
             )
           end
         end

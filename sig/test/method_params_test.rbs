@@ -43,6 +43,8 @@ class MethodParamsTest < Minitest::Test
 
   def test_block_arg: () -> untyped
 
+  def test_no_block_arg: () -> untyped
+
   def test_forward_arg1: () -> untyped
 
   def test_forward_arg2: () -> untyped

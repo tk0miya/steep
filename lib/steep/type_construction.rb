@@ -2592,6 +2592,9 @@ module Steep
             add_typing node, type: AST::Builtin.any_type
           end
 
+        when :blocknilarg
+          add_typing node, type: AST::Builtin.nil_type
+
         when :cvasgn
           name, rhs = node.children
 

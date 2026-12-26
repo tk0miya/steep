@@ -800,11 +800,11 @@ module Steep
       # ```
       #
       class MethodParameterMismatch < Base
-        attr_reader method_param: TypeInference::MethodParams::PositionalParameter | TypeInference::MethodParams::KeywordParameter
+        attr_reader method_param: TypeInference::MethodParams::PositionalParameter | TypeInference::MethodParams::KeywordParameter | TypeInference::MethodParams::NoBlockParameter
 
         attr_reader method_type: Interface::MethodType
 
-        def initialize: (method_param: TypeInference::MethodParams::PositionalParameter | TypeInference::MethodParams::KeywordParameter, method_type: Interface::MethodType) -> void
+        def initialize: (method_param: TypeInference::MethodParams::PositionalParameter | TypeInference::MethodParams::KeywordParameter | TypeInference::MethodParams::NoBlockParameter, method_type: Interface::MethodType) -> void
 
         def header_line: () -> String
       end
